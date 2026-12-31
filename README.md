@@ -1,6 +1,8 @@
 # ML Study · Ôn tập Nhập môn Học máy
 
-Mở **index.html** trong Chrome hoặc Edge. Website hoạt động ngoại tuyến, không cần Node.js, tài khoản hay máy chủ. Nếu lấy mã từ GitHub, chọn **Code → Download ZIP**, giải nén cả thư mục rồi mở index.html.
+[**Mở website ôn tập**](https://iamtiennnn.github.io/ml-final-review/) trên điện thoại hoặc máy tính. Bạn không cần đăng nhập GitHub. Mỗi người có tiến độ riêng trên trình duyệt đang dùng. Bản online và bản mở từ máy lưu tiến độ riêng biệt.
+
+Để học offline, mở **index.html** trong Chrome hoặc Edge. Website hoạt động ngoại tuyến, không cần Node.js, tài khoản hay máy chủ. Nếu lấy mã từ GitHub, chọn **Code → Download ZIP**, giải nén cả thư mục rồi mở index.html.
 
 ## Cách ôn tập
 
@@ -40,7 +42,7 @@ window.pdfSources = {
 
 ## Cập nhật mã trên GitHub
 
-Kho riêng tư [ml-final-review](https://github.com/iamtiennnn/ml-final-review) dùng nhánh main. Trong PowerShell tại thư mục dự án đã kết nối Git, sau khi sửa nội dung hãy xem các tệp thay đổi rồi thêm đúng tệp cần gửi.
+Kho công khai [ml-final-review](https://github.com/iamtiennnn/ml-final-review) dùng nhánh main. Trong PowerShell tại thư mục dự án đã kết nối Git, sau khi sửa nội dung hãy xem các tệp thay đổi rồi thêm đúng tệp cần gửi.
 
 ```powershell
 git status
@@ -50,7 +52,7 @@ git commit -m "Cập nhật nội dung ôn tập"
 git push origin main
 ```
 
-Có thể lấy bản có lịch sử Git bằng lệnh sau khi đăng nhập đúng tài khoản có quyền truy cập.
+Dùng lệnh sau để tải mã nguồn kèm lịch sử Git. Chỉ người có quyền ghi mới đẩy được thay đổi lên kho gốc.
 
 ```powershell
 git clone https://github.com/iamtiennnn/ml-final-review.git
