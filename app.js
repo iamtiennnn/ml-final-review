@@ -46,6 +46,7 @@ function pdfLink(id,label){
  return url?'<a href="'+url+'" target="_blank" rel="noopener" class="btn pdf">'+icon('exam',16)+label+'</a>':'';
 }
 function lesson(l){
+ if(chapterData[l.id])return chapterLesson(l);
  const done=state.done.includes(l.id),next=lessons[lessons.indexOf(l)+1];
  return back()+'<div class="layout"><article class="panel article"><div class="row">'+badge(l.id)+'<small>Slide '+l.pages+'</small>'+pdfLink(l.id,'Slide gốc')+'</div><h1>'+l.name+'</h1>'+l.parts.map(([h,p],i)=>'<h2 id="part'+i+'">'+(i+1)+'. '+h+'</h2><p>'+p+'</p>').join('')+'<div class="formula">'+l.formula+'</div><h2 id="part3">Ví dụ · '+l.example+'</h2><p>'+l.solution+'</p><aside class="tip"><b>Dễ nhầm</b><p>'+l.tip+'</p></aside><div class="actions">'+button('done:'+l.id,icon('check')+(done?'Đã học · Bỏ đánh dấu':'Đánh dấu đã học'),done?'btn':'btn primary')+link(next?'lesson/'+next.id:'exams',next?'Bài tiếp theo '+icon('next'):'Luyện đề '+icon('next'))+'</div></article><aside class="panel side" style="--c:'+colors[l.id]+'">'+figure(l.id)+'<h3>Trong bài này</h3>'+[...l.parts.map(p=>p[0]),'Ví dụ và lưu ý'].map((h,i)=>button('scroll:'+i,h,'textbtn')).join('')+'<hr>'+button('start:t'+l.id,'Luyện '+byTopic(l.id).length+' câu '+icon('next'),'btn primary full')+button('start:d'+l.id,'5 câu mở rộng','btn full')+'<small>Xem lời giải ngay sau khi kiểm tra từng câu.</small></aside></div>';
 }
@@ -124,7 +125,7 @@ function render(top=true){
  if(page==='wrong')chrome('saved');else chrome(page);
  if(modal.open)modal.close();
  root.innerHTML=page==='lesson'&&topic(id)?lesson(topic(id)):page==='exams'?exams():page==='quiz'?quiz():page==='result'?result(state.history.find(r=>r.start==id)):page==='history'?historyPage():['saved','wrong'].includes(page)?saved(page):home();
- landscape();if(top)scrollTo(0,0);
+ landscape();if(top)scrollTo(0,0);syncChapter();
 }
 function search(){
  openBox('<h2>Tìm kiếm</h2><input id="query" type="search" placeholder="Nhập tên bài, công thức hoặc câu hỏi…" aria-label="Tìm kiếm"><div id="matches"></div>');
@@ -132,7 +133,7 @@ function search(){
  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d');
  input.oninput=()=>{
  const v=norm(input.value.trim());
- $('#matches').innerHTML=lessons.filter(l=>norm('L'+l.id+' '+l.name+' '+l.desc+' '+l.parts+' '+l.formula).includes(v)).map(l=>link('lesson/'+l.id,badge(l.id)+l.name,'match')).join('')+(v?pool.filter(q=>norm(q.title+' '+q.ex).includes(v)).slice(0,25).map(q=>button('preview:'+q.id,badge(q.t)+q.title,'match')).join(''):'')||'<p>Không tìm thấy kết quả.</p>';
+ $('#matches').innerHTML=lessons.filter(l=>norm('L'+l.id+' '+l.name+' '+l.desc+' '+(chapters[l.id]||[l.parts,l.formula,l.example,l.solution,l.tip].join(' '))).includes(v)).map(l=>link('lesson/'+l.id,badge(l.id)+l.name,'match')).join('')+(v?pool.filter(q=>norm(q.title+' '+q.ex).includes(v)).slice(0,25).map(q=>button('preview:'+q.id,badge(q.t)+q.title,'match')).join(''):'')||'<p>Không tìm thấy kết quả.</p>';
  };input.oninput();
 }
 function tick(){
@@ -148,12 +149,18 @@ document.addEventListener('click',e=>{
  if(e.target===modal)modal.close();
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const [action,id]=b.dataset.act.split(':'),r=state.run;
- if(action==='theme'){state.dark=!state.dark;save();render(false);return}
+ if(action==='theme'){state.dark=!state.dark;save();chrome(location.hash.slice(1).split('/')[0].replace('wrong','saved')||'home');return}
  if(action==='close'){modal.close();return}
  if(action==='search'){search();return}
  if(action==='preview'){openBox(review(all[id]));return}
- if(action==='scroll'){$('#part'+id).scrollIntoView({behavior:'smooth'});return}
- if(action==='done'){toggle(state.done,+id);save();render(false);toast(state.done.includes(+id)?'Đã hoàn thành L'+id:'Đã bỏ đánh dấu');return}
+ if(action==='scroll'){jumpChapter(+id);return}
+ if(action==='done'){toggle(state.done,+id);save();
+ if(chapterData[id]){
+  const read=state.done.includes(+id);
+  b.innerHTML=icon('check')+(read?'Đã học · Bỏ đánh dấu':'Đánh dấu đã học');
+  b.classList.toggle('selected',read);
+ }else render(false);
+ toast(state.done.includes(+id)?'Đã hoàn thành L'+id:'Đã bỏ đánh dấu');return}
  if(action==='bookmark'){
  toggle(state.saved,id);save();b.outerHTML=bookmarks(id);
  if(location.hash==='#saved'&&!modal.open)render(false);
